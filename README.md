@@ -73,10 +73,6 @@ Much appreciated, y'all!
 
 This project was developed with the help of [Claude](https://claude.ai), an AI assistant made by Anthropic. Claude was used to port the earlier Python code to the R50i NC protocol, rewrite it in C++, design the Win32 interface and write the documentation. The protocol layer was checked against the Python version, but the Windows GUI has had limited real-world testing, so please review the code before relying on it.
 
-## License
-
-GPL-3.0-or-later. See `LICENSE`.
-
 ## Disclaimer
 
-Earwig is not affiliated with or endorsed by Anker or Soundcore. It uses an unofficial, reverse-engineered protocol based on other projects mentioned above.
+Earwig is not affiliated with or endorsed by Anker or Soundcore. It used unofficial, open source reverse-engineered protocol based on other projects mentioned above
