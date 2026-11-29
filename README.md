@@ -67,7 +67,7 @@ Earwig is based on the work of these projects:
 - [SoundcoreDesktop](https://github.com/DamienStaebler/SoundcoreDesktop) by DamienStaebler: the desktop application built on that API, which was the starting point for the app and its interface.
 - [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) by Oppzippy: the R50i NC protocol details (packet layouts, EQ presets and the DRC calculation) are ported from here.
 
-Thank you to all three authors.
+Much appreciated, y'all!
 
 ## AI disclosure
 
