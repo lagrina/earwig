@@ -1,28 +1,21 @@
 # Earwig
+An unofficial, native Windows controller for **Anker Soundcore earbuds**. Built and tested around my **Soundcore R50i NC** (A3959), and it may work with other Soundcore models that speak the same protocol.
+No installation required.
 
-An unofficial, native Windows controller for **Anker Soundcore earbuds**. Built and tested around the **Soundcore R50i NC** (A3959), and it may work with other Soundcore models that speak the same protocol (see [Supported devices](#supported-devices)).
-One small `.exe`: no Python, no browser, no runtime to install.
-
-> **Status: work in progress.** The protocol layer is verified byte-for-byte against a working Python implementation, but the Windows GUI is new. Please open an issue if something doesn't work on your setup.
-
-<!-- Add a screenshot here: ![Earwig](docs/screenshot.png) -->
+<img width="862" height="611" alt="Screenshot 2026-11-29 183356" src="https://github.com/user-attachments/assets/32ed79e6-f0cf-44b7-a1ce-86f0d0ac3c41" />
 
 ## Features
 
-- **Autodetect**: finds your paired Soundcore/Anker earbuds and connects on launch. Your last device is remembered.
+- **Autodetect**: finds your paired Soundcore/Anker earbuds and connects on launch. Your recent devices are saved
 - **Noise control**: Noise cancelling, Transparency or Normal; ANC type (Adaptive, Manual, Transport, Indoor, Outdoor); manual strength 1-5; wind noise reduction.
-- **Equalizer**: the 22 Soundcore presets plus a custom 8-band EQ (-6 to +6 dB).
+- **Equalizer**: the 22 Soundcore presets plus a custom 8-band EQ
 - **Battery**: percentage and charging state for each earbud.
 - **Diagnostics**: serial number, firmware (left/right), earbud link status, raw battery steps, RFCOMM channel, response time, uptime, packet counts, an activity log and the raw state packet. One click copies it all to the clipboard for bug reports.
-- **Native look**: standard Win32 controls that follow your Windows theme and display scaling.
+- **Native look**: standard Win32 controls that follow your Windows theme and screen DPI
 
 ## Supported devices
 
-| Device | Status |
-|---|---|
-| Soundcore R50i NC (A3959) | Target model. The protocol layer is verified; the GUI is new. |
-| Other Soundcore / Anker earbuds | **Untested.** They may work if they share the R50i NC's packet layout, but many Soundcore models use different layouts, so values can be wrong or changes ignored. |
-
+I have no idea, but for sure it is tested in **soundcore R50i NC**
 Earwig lists any paired Soundcore/Anker device it finds. If you try another model, please open an issue with what worked and what didn't (use **Copy diagnostics** and include the model name). Confirmed models will be added to this table.
 
 ## Requirements
@@ -33,7 +26,7 @@ Earwig lists any paired Soundcore/Anker device it finds. If you try another mode
 
 ## Build
 
-You need a C++17 compiler. Pick one:
+C++17 compilers are required for build.bat
 
 **MinGW-w64 (easiest)**
 ```
@@ -52,7 +45,7 @@ Both produce `Earwig.exe`.
 2. Run `Earwig.exe`. It scans and connects automatically. The first connection can take a few minutes while it searches for the right RFCOMM channel; after that it reconnects quickly.
 3. Closing the window releases the earbuds so your phone can use them again.
 
-If nothing is found, press **Scan**, or type the earbuds' MAC address into the device box and press **Connect**.
+If nothing is found, press **Scan**, or type the earbuds' MAC address manually in the box and click **Connect**
 
 ## Troubleshooting
 
@@ -65,13 +58,6 @@ If nothing is found, press **Scan**, or type the earbuds' MAC address into the d
 | Windows SmartScreen warning | Unsigned executables trigger this. Choose *More info > Run anyway*, or build it yourself. |
 
 ## Project layout
-
-| File | Purpose |
-|---|---|
-| `protocol.h` | Wire protocol: packets, checksums, presets, EQ and DRC calculation. No Windows code. |
-| `main.cpp` | Bluetooth (RFCOMM) connection and the Win32 GUI. |
-| `app.manifest`, `app.rc` | Enables modern visual styles and DPI awareness. |
-| `build.bat` | Builds with MSVC or MinGW-w64. |
 
 ## Credits and origins
 
@@ -93,4 +79,4 @@ GPL-3.0-or-later. See `LICENSE`.
 
 ## Disclaimer
 
-Earwig is not affiliated with or endorsed by Anker or Soundcore. It uses an unofficial, reverse-engineered protocol. Use it at your own risk; names and trademarks belong to their owners.
+Earwig is not affiliated with or endorsed by Anker or Soundcore. It uses an unofficial, reverse-engineered protocol based on other projects mentioned above.
