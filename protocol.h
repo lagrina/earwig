@@ -5,17 +5,57 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace sc {
 using Bytes = std::vector<uint8_t>;
 
-constexpr int BATTERY_MAX = 10;  // battery steps reported by the earbuds; if a full charge shows 50%, use 5
+constexpr int BATTERY_MAX = 9;  // R50i NC reports 0-9 steps; adjust for another model if needed
 constexpr uint16_t CMD_STATE = 0x0101, CMD_BATTERY = 0x0103, CMD_CHARGING = 0x0104,
                    CMD_SOUND_NOTIFY = 0x0601, CMD_SET_SOUND = 0x0681, CMD_SET_EQ = 0x0283;
+constexpr uint16_t CMD_SET_DUAL_CONNECTIONS = 0x0B84, CMD_SET_GAMING_MODE = 0x0187;
+constexpr uint16_t CMD_DUAL_CONNECTIONS_LIST = 0x0B01, CMD_DUAL_DISCONNECT = 0x0B81,
+                   CMD_DUAL_CONNECT = 0x0B82, CMD_DUAL_FORGET = 0x0B83;
 enum { S_AMBIENT, S_LEVELS, S_AMBIENT_COPY, S_NC_MODE, S_WIND, S_SENSITIVITY, S_SCENE };
 constexpr uint16_t CUSTOM_EQ_ID = 0xFEFE;
+
+struct DualDevice {
+    bool connected = false;
+    std::array<uint8_t, 6> address{};
+    std::string name;
+};
+
+struct DualDevicePacket {
+    uint8_t totalPackets = 0, packetIndex = 0;
+    std::vector<DualDevice> devices;
+};
+
+inline DualDevicePacket parseDualDevicePacket(const Bytes& b) {
+    if (b.size() < 2) throw std::runtime_error("Dual connections response is missing its packet counters");
+    DualDevicePacket p;
+    p.totalPackets = b[0]; p.packetIndex = b[1];
+    if (!p.totalPackets || p.totalPackets > 20 || !p.packetIndex || p.packetIndex > p.totalPackets)
+        throw std::runtime_error("Dual connections response has invalid packet counters");
+    size_t i = 2;
+    while (i < b.size()) {
+        size_t length = b[i];
+        if (length < 8) throw std::runtime_error("Dual connections response has an invalid device record length");
+        if (b.size() - i < 8) throw std::runtime_error("Dual connections response has a truncated device record");
+        if (b[i + 1] > 1) throw std::runtime_error("Dual connections response has an invalid connection status");
+        DualDevice d; d.connected = b[i + 1] == 1;
+        std::copy(b.begin() + i + 2, b.begin() + i + 8, d.address.begin());
+        size_t available = b.size() - i - 8;
+        size_t nameLength = std::min(length - 8, available);
+        auto nameEnd = std::find(b.begin() + i + 8, b.begin() + i + 8 + nameLength, 0);
+        d.name.assign(b.begin() + i + 8, nameEnd);
+        p.devices.push_back(std::move(d));
+        i += 8 + nameLength;
+    }
+    return p;
+}
 
 struct Preset { const wchar_t* name; uint16_t id; int b[8]; };  // bands in tenths of a dB
 inline const Preset PRESETS[] = {

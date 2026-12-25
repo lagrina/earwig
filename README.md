@@ -8,6 +8,7 @@ No installation required.
 
 - **Autodetect**: finds your paired Soundcore/Anker earbuds and connects on launch. Your recent devices are saved
 - **Noise control**: Noise cancelling, Transparency or Normal; ANC type (Adaptive, Manual, Transport, Indoor, Outdoor); manual strength 1-5; wind noise reduction.
+- **Device toggles**: Gaming mode (on firmware that supports it) and dual connections/multipoint, with a saved-device manager for listing, connecting, disconnecting, and forgetting devices.
 - **Equalizer**: the 22 Soundcore presets plus a custom 8-band EQ
 - **Battery**: percentage and charging state for each earbud.
 - **Diagnostics**: serial number, firmware (left/right), earbud link status, raw battery steps, RFCOMM channel, response time, uptime, packet counts, an activity log and the raw state packet. One click copies it all to the clipboard for bug reports.
@@ -54,8 +55,14 @@ If nothing is found, press **Scan**, or type the earbuds' MAC address manually i
 | "No paired Soundcore earbuds found" | Pair them in Windows Bluetooth settings, then press **Scan**. |
 | "No channel answered" | Close the Soundcore phone app, put the earbuds in range, and try again. |
 | "State reply too short" or garbled values | The model probably uses a different protocol layout than the R50i NC. |
-| Battery shows 50% when full | Set `BATTERY_MAX` to `5` in `protocol.h` and rebuild. Battery is reported in steps and the scale is assumed to be 0-10. |
+| Battery percentage looks wrong on another model | `BATTERY_MAX` in `protocol.h` is set to `9` for the tested R50i NC, which reports raw battery steps from 0 to 9. Adjust this constant for another model and rebuild; diagnostics always show the raw reported steps. Displayed percentages are clamped to 0-100%. |
 | Windows SmartScreen warning | Unsigned executables trigger this. Choose *More info > Run anyway*, or build it yourself. |
+
+### Dual connections
+
+Turn on **Dual connections**, then choose **Manage...** to refresh and manage saved devices. The manager displays the device name, Bluetooth address, and connected/saved status. Connect and disconnect are confirmed by refreshing the earbuds' device list; the Earwig host address is identified from the local Bluetooth radio when Windows exposes it. Disconnect actions always ask for confirmation, and forgetting a saved device requires confirmation. Forget is unavailable for currently connected devices.
+
+The multipoint packet formats follow the R50i NC protocol implementation in OpenSCQ30: list request `0B01` (indexed response packets), connect `0B82`, disconnect `0B81`, forget `0B83`, and the master toggle `0B84`. Connect/disconnect commands have no direct acknowledgement; Earwig logs the request and verifies by querying the list again. Raw list response bodies are recorded as hex in Activity and Copy diagnostics.
 
 ## Project layout
 
